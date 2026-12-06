@@ -1,0 +1,26 @@
+CC = gcc
+NVCC = nvcc
+
+CUDA_PATH = /usr/local/cuda-12.9
+
+CFLAGS = -O2 -fPIC -I$(CUDA_PATH)/targets/x86_64-linux/include
+NVCCFLAGS = -O2 -arch=sm_60 -Xcompiler=-fPIC
+
+TARGET = libthing.so
+OBJECTS = thing_c.o thing_cuda.o
+
+all: $(TARGET)
+
+thing_c.o: thing.c thing.h
+	$(CC) $(CFLAGS) -c thing.c -o thing_c.o
+
+thing_cuda.o: thing.cu thing.h
+	$(NVCC) $(NVCCFLAGS) -c thing.cu -o thing_cuda.o
+
+$(TARGET): $(OBJECTS)
+	$(NVCC) -shared $(OBJECTS) -o $(TARGET) -lcublas
+
+clean:
+	rm -f $(OBJECTS) $(TARGET)
+
+.PHONY: all clean
